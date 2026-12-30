@@ -32,10 +32,45 @@ __status__      = "Prototype" #"Development" | "Production"
 import os
 import random
 import time
-from turtle import clear
+from pathlib import Path
+
+TERMS = 'This software is provided "as is", without warranties of any kind. Bugs or\nunfinished features may cause unexpected behavior, crashes or lost progress.\n\nBy installing or using this software, you acknowledge these risks and agree\nto use it at your own discretion. Nothing in this agreement limits your\nstatutory rights under applicable law.'
+
+
+def accept_disclaimer():
+    root = os.environ.get("LOCALAPPDATA") or os.environ.get("HOME") or os.environ.get("USERPROFILE")
+    marker = Path(root) / ".vbs-games" / "DungeonCrawl" / "accepted.txt" if root else None
+    try:
+        if marker and marker.read_bytes() == TERMS.encode("utf-8"):
+            return True
+    except OSError:
+        pass
+
+    print("Dungeon Crawl | Software Disclaimer and User Agreement\n")
+    print(TERMS)
+    try:
+        if input("\n[I] I agree    [D] Decline (default) > ").strip().lower() not in ("i", "i agree"):
+            return False
+        remember = input("Don't show this again? [y/N] > ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+    if remember:
+        try:
+            if marker:
+                marker.parent.mkdir(parents=True, exist_ok=True)
+                marker.write_bytes(TERMS.encode("utf-8"))
+            else:
+                print("No user profile available. You will be asked again.")
+        except OSError:
+            print("Could not save your choice. You will be asked again.")
+    return True
+
+
+if not accept_disclaimer():
+    raise SystemExit("Game cancelled.")
+
 
 os.system('cls' if os.name == 'nt' else 'clear')
-clear
 
 os.system('color')
 # These are the variables to change the text color, bold, invert, and end the previous scenarios
